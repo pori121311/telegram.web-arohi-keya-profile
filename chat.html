@@ -71,7 +71,6 @@ body::before{
 .fileCard i{font-style:normal;font-size:22px}
 .fileCard span small{display:block;text-align:left;font-size:10.5px;margin-top:0}
 
-/* ===== smoother chat box ===== */
 .bar{
   background:linear-gradient(180deg,rgba(40,56,74,.78),rgba(24,36,50,.82));
   border:1px solid rgba(255,255,255,.09);
@@ -89,7 +88,6 @@ body::before{
 .mine{background:linear-gradient(135deg,#3392f0,#2a78d6)}
 @keyframes pop{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
 
-/* ===== menu popup ===== */
 .mback{position:fixed;inset:0;z-index:40;display:none}
 .mback.show{display:block}
 .menu{
@@ -116,6 +114,62 @@ body::before{
 .sbar button{background:none;border:0;color:var(--muted);font-size:20px;cursor:pointer;padding:0 4px}
 body.wp{background-size:cover;background-position:center}
 body.wp::before{display:none}
+
+/* ===== Custom Call Log UI ===== */
+.call-log-bubble {
+  align-self: flex-end;
+  width: 260px;
+  background: #2288f3;
+  border-radius: 18px;
+  padding: 12px 16px;
+  margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  color: #fff;
+  position: relative;
+}
+.call-log-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+.call-log-time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.9);
+  margin-top: 2px;
+}
+.call-log-time svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.5;
+}
+.call-log-icon {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #fff;
+}
+.call-log-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+.block-circle {
+  position: absolute;
+  top: 10px;
+  right: 48px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #8abff8; /* Screenshot er moto light circle */
+}
 </style>
 </head>
 <body>
@@ -144,8 +198,6 @@ body.wp::before{display:none}
     </div>
   </header>
 
-
-  <!-- search bar -->
   <div class="sbar pill" id="sbar">
     <input id="sinput" type="text" placeholder="Search messages">
     <button type="button" id="sclose" aria-label="Close search">&times;</button>
@@ -217,7 +269,6 @@ body.wp::before{display:none}
   var cam = document.getElementById("cameraLink");
   var sendBtn = document.getElementById("sendBtn");
 
-  // Always start fresh: clear any old saved messages for this chat
   try { localStorage.removeItem("chat_" + (uid || name)); } catch(e) {}
 
   function timeStr(t){
@@ -225,6 +276,7 @@ body.wp::before{display:none}
     return (h % 12 || 12) + ":" + (m < 10 ? "0" : "") + m + " " + (h >= 12 ? "PM" : "AM");
   }
   function size(n){ return n>1048576 ? (n/1048576).toFixed(1)+" MB" : Math.max(1,Math.round(n/1024))+" KB"; }
+  
   function draw(m){
     empty.classList.add("hidden");
     var b = document.createElement("div");
@@ -244,6 +296,62 @@ body.wp::before{display:none}
     msgs.appendChild(b);
     msgs.scrollTop = msgs.scrollHeight;
   }
+  
+  // ==========================================
+  // স্ক্রিনশটের মতো কল লগ দেখানোর লজিক
+  // ==========================================
+  function checkCallLog() {
+    try {
+      const logData = sessionStorage.getItem("call_log");
+      if (!logData) return;
+      const log = JSON.parse(logData);
+      
+      if (Date.now() - log.t > 60000) {
+        sessionStorage.removeItem("call_log");
+        return;
+      }
+
+      empty.classList.add("hidden");
+      
+      const b = document.createElement("div");
+      b.className = "call-log-bubble";
+      
+      const time = new Date(log.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      
+      let title = "";
+      let iconSvg = "";
+      
+      if (log.status === "cancelled") {
+          title = log.video ? "Canceled Video Call" : "Canceled Call";
+      } else if (log.status === "ended") {
+          title = log.video ? "Video Call" : "Voice Call";
+      }
+      
+      if (log.video) {
+          iconSvg = `<svg viewBox="0 0 24 24"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M16.5 10.2l4.7-2.8a.6.6 0 0 1 .9.5v8.2a.6.6 0 0 1-.9.5l-4.7-2.8z"/></svg>`;
+      } else {
+          iconSvg = `<svg viewBox="0 0 24 24" style="transform:rotate(135deg)"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>`;
+      }
+
+      b.innerHTML = `
+        <div class="block-circle"></div>
+        <div class="call-log-title">${title}</div>
+        <div class="call-log-time">
+            <svg viewBox="0 0 24 24"><path d="M7 17l10-10M7 7h10v10"/></svg>
+            ${time}
+        </div>
+        <div class="call-log-icon">${iconSvg}</div>
+      `;
+
+      msgs.appendChild(b);
+      msgs.scrollTop = msgs.scrollHeight;
+
+      sessionStorage.removeItem("call_log");
+    } catch (e) {
+      console.warn("Call log error:", e);
+    }
+  }
+
   function send(text){
     text = (text || "").trim();
     if (!text) return;
@@ -329,7 +437,7 @@ body.wp::before{display:none}
   document.getElementById("mClear").addEventListener("click", function(){
     closeMenu();
     if (!confirm("Clear all messages?")) return;
-    var bs = msgs.querySelectorAll(".bubble"); for (var i = 0; i < bs.length; i++) bs[i].remove();
+    var bs = msgs.querySelectorAll(".bubble, .call-log-bubble"); for (var i = 0; i < bs.length; i++) bs[i].remove();
     empty.classList.remove("hidden");
     toast("History cleared");
   });
@@ -345,6 +453,9 @@ body.wp::before{display:none}
     input.placeholder = blocked ? "You blocked this user" : "Message";
     toast(blocked ? "User blocked" : "User unblocked");
   });
+
+  checkCallLog();
+
 })();
 </script>
 </body>

@@ -6,74 +6,33 @@
 <title>Call</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-:root{--cam-w:90px;--cam-bottom:calc(100px + env(safe-area-inset-bottom,0px));--cam-right:12px} /* site-footer.js eta auto set kore, End Call er thik upore */
+:root{--cam-w:90px;--cam-bottom:calc(100px + env(safe-area-inset-bottom,0px));--cam-right:12px}
 html,body{height:100%;overflow:hidden;background:#3a8fe0;color:#fff;font-family:Roboto,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
 #toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#1b2735;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:300;max-width:90%;text-align:center}
 #toast.show{opacity:1}
 
-/* ================= CALL SCREEN ================= */
-#call{position:fixed;inset:0;z-index:100;display:none;overflow:hidden;
-  background:linear-gradient(180deg, #3a8fe0 0%, #5a66e0 50%, #7b42e0 100%)}
+#call{position:fixed;inset:0;z-index:100;display:none;overflow:hidden;background:linear-gradient(180deg, #3a8fe0 0%, #5a66e0 50%, #7b42e0 100%)}
 #call.open{display:block}
 
-/* Background Video */
-#introVideo {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-  background: #10141c; z-index: 1; opacity: 0; pointer-events: none; transition: opacity 0.3s;
-}
+#introVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #10141c; z-index: 1; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
 #call.playVideo #introVideo { opacity: 1; }
 
-/* Remote Video */
 #rv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#10141c;opacity:0;pointer-events:none;transition:opacity .3s;z-index:2}
 #call.rvon #rv{opacity:1}
 
-/* নিজের ক্যামেরা (ছোট বা বড়) - Drag Enabled */
 #lv{
-  position:absolute;
-  top:auto;
-  bottom:var(--cam-bottom);
-  right:var(--cam-right);
-  width:var(--cam-w,90px);
-  height:calc(var(--cam-w,90px)*2.1);
-  object-fit:cover;
-  border-radius:6px;
-  background:#111;
-  border:1.5px solid rgba(255,255,255,.3);
-  transform:scaleX(-1);
-  z-index:4;
-  display:none;
-  transition:width 0.3s, height 0.3s, border-radius 0.3s;
-  cursor: grab;
-  touch-action: none; /* Drag enable */
+  position:absolute; top:auto; bottom:var(--cam-bottom); right:var(--cam-right); width:var(--cam-w,90px); height:calc(var(--cam-w,90px)*2.1);
+  object-fit:cover; border-radius:6px; background:#111; border:1.5px solid rgba(255,255,255,.3); transform:scaleX(-1); z-index:4; display:none;
+  transition:width 0.3s, height 0.3s, border-radius 0.3s; cursor: grab; touch-action: none;
 }
 #call.lvon #lv{display:block}
 
-/* ===== Swap: nijer camera click korle boro, onnoder camera choto hoye upore dan pashe ===== */
 #call.swap #lv{top:0;left:0;right:0;bottom:0;width:100%;height:100%;border-radius:0;border:0;z-index:1;cursor:default;pointer-events:none}
-#call.swap #rv{
-  inset:auto;top:auto;bottom:var(--cam-bottom);right:var(--cam-right);left:auto;
-  width:var(--cam-w,90px);height:calc(var(--cam-w,90px)*2.1);border-radius:6px;border:1.5px solid rgba(255,255,255,.3);
-  z-index:4;pointer-events:auto;cursor:grab;touch-action:none;
-}
+#call.swap #rv{inset:auto;top:auto;bottom:var(--cam-bottom);right:var(--cam-right);left:auto;width:var(--cam-w,90px);height:calc(var(--cam-w,90px)*2.1);border-radius:6px;border:1.5px solid rgba(255,255,255,.3);z-index:4;pointer-events:auto;cursor:grab;touch-action:none;}
 #call.rvon.lvon #lv,#call.swap #rv{pointer-events:auto}
-#call.swap:not(.rvon) #introVideo{
-  inset:auto;top:auto;bottom:var(--cam-bottom);right:var(--cam-right);left:auto;
-  width:var(--cam-w,90px);height:calc(var(--cam-w,90px)*2.1);border-radius:6px;border:1.5px solid rgba(255,255,255,.3);
-  z-index:4;pointer-events:auto;cursor:grab;touch-action:none;
-}
+#call.swap:not(.rvon) #introVideo{inset:auto;top:auto;bottom:var(--cam-bottom);right:var(--cam-right);left:auto;width:var(--cam-w,90px);height:calc(var(--cam-w,90px)*2.1);border-radius:6px;border:1.5px solid rgba(255,255,255,.3);z-index:4;pointer-events:auto;cursor:grab;touch-action:none;}
 
-/* Top Info - নাম এবং টাইমার মাঝখানে */
-#ctop{
-  position:absolute;
-  left:0; right:0;
-  top:calc(30px + env(safe-area-inset-top,0px));
-  text-align:center;
-  z-index:5;
-  pointer-events:none;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-}
+#ctop{position:absolute;left:0;right:0;top:calc(30px + env(safe-area-inset-top,0px));text-align:center;z-index:5;pointer-events:none;display:flex;flex-direction:column;align-items:center;}
 #ctn { font-size: 26px; font-weight: 500; text-shadow: 0 2px 5px rgba(0,0,0,0.8); margin-bottom: 4px;}
 #ctt { font-size: 15px; font-weight: 400; text-shadow: 0 1px 4px rgba(0,0,0,0.8); color: rgba(255,255,255,0.9);}
 #cback{position:absolute;top:calc(22px + env(safe-area-inset-top,0px));left:8px;width:46px;height:46px;z-index:6;border:0;background:none;color:#fff;display:grid;place-items:center;cursor:pointer;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
@@ -81,7 +40,6 @@ html,body{height:100%;overflow:hidden;background:#3a8fe0;color:#fff;font-family:
 #call.rvon #ctop { display: flex; }
 #call:not(.rvon):not(.playVideo) #ctop { display: none; }
 
-/* Middle Avatar Info */
 #cmid{position:absolute;left:0;right:0;top:calc(120px + env(safe-area-inset-top,0px));z-index:3;display:flex;flex-direction:column;align-items:center;transition:opacity .3s}
 #call.rvon #cmid, #call.playVideo #cmid {opacity:0;pointer-events:none}
 .rg2{width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center;animation:pulse 2.2s ease-in-out infinite}
@@ -94,7 +52,6 @@ html,body{height:100%;overflow:hidden;background:#3a8fe0;color:#fff;font-family:
 #cnm{font-size:26px;font-weight:500;margin-top:20px;letter-spacing:.3px;max-width:80%;text-align:center;word-break:break-word}
 #cst{font-size:16px;margin-top:10px;color:rgba(255,255,255,.85);min-height:22px}
 
-/* ===== নিজের ক্যামেরা ফুল স্ক্রিন (Ringing/Connecting অবস্থায়) ===== */
 #call.lfull{background:#000}
 #call.lfull #lv{top:0;right:0;left:0;bottom:0;width:100%;height:100%;border-radius:0;border:0;z-index:1;transition:none;cursor:default}
 #call.lfull::before,#call.lfull::after{content:"";position:absolute;left:0;right:0;z-index:2;pointer-events:none}
@@ -105,7 +62,6 @@ html,body{height:100%;overflow:hidden;background:#3a8fe0;color:#fff;font-family:
 #call.lfull #cnm{margin-top:0;font-size:28px}
 #call.lfull #cst{margin-top:6px}
 
-/* কল কাটার পর যে SVG দেখাবে */
 #endCallSvg {
     position: absolute; inset: 0; width: 100%; height: 100%;
     background: rgba(0,0,0,0.85); z-index: 999;
@@ -115,10 +71,8 @@ html,body{height:100%;overflow:hidden;background:#3a8fe0;color:#fff;font-family:
 #endCallSvg.show { display: flex; }
 #endCallSvg svg { width: 80px; height: 80px; color: #f21f2f; margin-bottom: 20px; animation: shake 0.5s; }
 @keyframes shake { 0% { transform: rotate(0deg); } 25% { transform: rotate(10deg); } 50% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } 100% { transform: rotate(0deg); } }
-
 </style>
 <style id="callBarStyle">
-/* ===== Call bar (Flip / Video / Mute / End Call) - age site-footer.js e chilo ===== */
 #callBar{position:fixed;left:0;right:0;bottom:0;z-index:150;display:grid;grid-template-columns:repeat(4,1fr);align-items:start;
   padding:30px 0 calc(8px + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,rgba(0,0,0,.45),rgba(0,0,0,0));
   font-family:Roboto,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -132,7 +86,6 @@ html,body{height:100%;overflow:hidden;background:#3a8fe0;color:#fff;font-family:
 #callBar .cb span{font-size:12.5px;line-height:1.1;color:#fff;text-align:center;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.55)}
 #call:not(.open)~#callBar{display:none}
 #call:has(#endCallSvg.show)~#callBar{display:none}
-/* Video off (normal kotha bola) = Speaker; Video on = Flip */
 #call:not(.lvon)~#callBar .cb-flip{display:none}
 #call.lvon~#callBar .cb-spk{display:none}
 #toast{bottom:calc(120px + env(safe-area-inset-bottom,0px))!important}
@@ -141,18 +94,12 @@ html,body{height:100%;overflow:hidden;background:#3a8fe0;color:#fff;font-family:
 <body>
 
 <div id="call">
-  <!-- ভিডিও কলের জন্য নতুন ব্যাকগ্রাউন্ড ভিডিও -->
   <video id="introVideo" autoplay playsinline></video>
-
-  <!-- অন্যের ভিডিও (ফুল স্ক্রিন) -->
   <video id="rv" autoplay playsinline></video>
-  
-  <!-- নিজের ভিডিও (ছোট/বড়, Movable) -->
   <video id="lv" autoplay playsinline muted></video>
   
   <button id="cback" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
 
-  <!-- নাম এবং টাইমার উপরে -->
   <div id="ctop">
     <span id="ctn"></span>
     <span id="ctt">00:00</span>
@@ -164,7 +111,6 @@ html,body{height:100%;overflow:hidden;background:#3a8fe0;color:#fff;font-family:
     <div id="cst"></div>
   </div>
 
-  <!-- কল কাটার সময় যে SVG দেখাবে -->
   <div id="endCallSvg">
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.7l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.1-.7-.28-.79-.73-1.68-1.36-2.66-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"></path></svg>
     <span style="color: #fff; font-size: 18px;">Call Ended</span>
@@ -172,7 +118,6 @@ html,body{height:100%;overflow:hidden;background:#3a8fe0;color:#fff;font-family:
   </div>
 </div>
 
-<!-- Call bar: Flip / Video / Mute / End Call (age site-footer.js e chilo, ekhon ekhanei) -->
 <div id="callBar">
   <div class="cb cb-spk"><button class="cbtn" id="btnSpeaker" aria-label="Speaker"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button><span>Speaker</span></div>
   <div class="cb cb-flip"><button class="cbtn white" id="btnFlip" aria-label="Flip"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.4l1.1-1.6h6L16.1 6h1.4A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><path d="M9.2 12.3a3 3 0 0 1 5.3-1.1M14.8 12.9a3 3 0 0 1-5.3 1.1"/><path d="M14.7 9.6v1.8h-1.8M9.3 15v-1.8h1.8"/></svg></button><span>Flip</span></div>
@@ -188,9 +133,6 @@ html,body{height:100%;overflow:hidden;background:#3a8fe0;color:#fff;font-family:
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script>
-// ==========================================
-// সেশন লক (একবার ঢুকলে আর ঢুকতে পারবে না)
-// ==========================================
 if (sessionStorage.getItem("call_session_ended") && location.search.indexOf("resume=1") === -1) {
   location.replace("chat.html"); 
 }
@@ -225,24 +167,19 @@ function chatUrl() {
 }
 const RETURN = chatUrl();
 const RESUME = P.get("resume") === "1";
-const MIN_KEY = "call_min";      // back chaple call ekhane save hoy, site-footer.js er bubble eta dekhay
+const MIN_KEY = "call_min";      
 let resumeOffset = 0;
-if (!RESUME) { try { localStorage.removeItem(MIN_KEY); } catch (_) {} }   // notun call = purono minimize bad
+if (!RESUME) { try { localStorage.removeItem(MIN_KEY); } catch (_) {} }   
 
-// ==========================================
-// আপনার দেওয়া ক্লাউডিনারি ভিডিও লিংক এখানে সেট করা হলো
-// ==========================================
 const INTRO_VIDEO_URL = "https://res.cloudinary.com/i7wdqt52/video/upload/v1796148883/qqonnoh45iajo8q0wira.mp4"; 
 
 let autoEndTimeout = null;
 let isEnding = false;
-
 let leaving = false;
+
 function leave() { 
   leaving = true;
   sessionStorage.setItem("call_session_ended", "true");
-  // call hoye thakle: chat.html-e ferar 5s por user ke ber kore dibe
-  if (sessionStorage.getItem("call_log")) sessionStorage.setItem("kick_after", String(Date.now() + 5000));
   location.replace(RETURN); 
 }
 
@@ -261,7 +198,6 @@ function initials(name) {
   return (w[0][0] + (w[1] ? w[1][0] : "")).toUpperCase();
 }
 
-/* ======================= CALL STATE ======================= */
 let everVideo = false;
 let pc = null, localStream = null, vTrack = null, vSender = null, videoOn = false;
 let callRef = null, callUnsubs = [], presenceListener = null;
@@ -291,7 +227,6 @@ function setVidUI(on) {
   updateLayout();
 }
 
-/* ======================= RINGTONE (Web Audio, kono file lage na) ======================= */
 let actx = null, ringI = null, ringMode = null, ringGain = null;
 function AC() {
   if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
@@ -324,13 +259,13 @@ function bell(freq, t0, vol, out) {
 function ringOnce(mode) {
   const c = AC(); if (!c || !ringGain) return;
   const t = c.currentTime + 0.05;
-  if (mode === "wait") {           // 5s waiting: Telegram-er moto norom "tu-tu" blip
+  if (mode === "wait") {
     tone(480, t, 0.11, 0.16, ringGain);
     tone(640, t + 0.17, 0.11, 0.16, ringGain);
-  } else if (mode === "out") {     // 10s ringing: lomba "tuuuu ... tuuuu" ringback
+  } else if (mode === "out") {
     tone(425, t, 1.0, 0.2, ringGain);
     tone(850, t, 1.0, 0.03, ringGain);
-  } else {                         // incoming ringtone: choto sundor melody
+  } else {
     [659.25, 783.99, 987.77, 1318.51, 987.77, 783.99].forEach((f, i) => bell(f, t + i * 0.17, 0.24, ringGain));
   }
 }
@@ -348,7 +283,7 @@ function stopRing() {
   if (ringGain && actx) { try { ringGain.gain.setTargetAtTime(0, actx.currentTime, 0.02); } catch (_) {} }
   ringGain = null;
 }
-function endTone() {              // call kete gele 3 ta choto "tut"
+function endTone() {
   stopWaitSound(); stopReqSound(); stopRing();
   const c = AC(); if (!c) return;
   const t = c.currentTime + 0.02;
@@ -361,22 +296,20 @@ function connectBlip() {
 }
 document.addEventListener("pointerdown", () => { if (ringI) AC(); });
 
-/* ---- Ringing er ringtone (mp3). Requesting er somoy kono ringtone nai ---- */
-// Ringtone file er naam (ba direct .mp3 link). Notun ringtone dite shudhu eta bodlao ba file ta replace koro.
 const RINGTONE_URL = "ringtone-5s.mp3";
 const waitSnd = new Audio(RINGTONE_URL);
 waitSnd.preload = "auto";
-waitSnd.loop = true;   // Ringing cholar somoy ringtone bar bar bajbe
+waitSnd.loop = true;   
 let waitOn = false, waitFailed = false, waitPending = false;
-let holdFirst5 = false, pendingRing = false, holdT = null;   // prothom 5s e shudhu mp3, Ringing sound pore
-waitSnd.addEventListener("error", () => { waitFailed = true; if (waitOn) startRing(isCaller ? "out" : "in"); });   // file na thakle ager synth sound
+let holdFirst5 = false, pendingRing = false, holdT = null;
+waitSnd.addEventListener("error", () => { waitFailed = true; if (waitOn) startRing(isCaller ? "out" : "in"); });
 function startWaitSound() {
   if (waitOn) return;
   waitOn = true;
   if (waitFailed) { startRing(isCaller ? "out" : "in"); return; }
   try { waitSnd.currentTime = 0; } catch (_) {}
   const p = waitSnd.play();
-  if (p && p.catch) p.catch(() => { waitPending = true; });   // browser atkale prothom touch e bajbe
+  if (p && p.catch) p.catch(() => { waitPending = true; });
 }
 function stopWaitSound() {
   waitOn = false; waitPending = false;
@@ -384,12 +317,10 @@ function stopWaitSound() {
 }
 document.addEventListener("pointerdown", () => { if (waitPending && waitOn) { waitPending = false; waitSnd.play().catch(() => {}); } });
 
-
-/* ---- Requesting er somoy shudhu sound (video theke), prothom 5 second ---- */
 const REQUEST_SOUND_URL = "https://res.cloudinary.com/i7wdqt52/video/upload/v1796201139/sarrmezofynmasdyj7lz.mp4";
 const REQUEST_SOUND_SECS = 5;
 const reqSnd = new Audio(REQUEST_SOUND_URL);
-reqSnd.preload = "auto"; reqSnd.loop = false;   // shudhu ekbar, 5 sec
+reqSnd.preload = "auto"; reqSnd.loop = false;   
 reqSnd.addEventListener("timeupdate", () => { if (reqSnd.currentTime >= REQUEST_SOUND_SECS) { try { reqSnd.pause(); } catch (_) {} } });
 let reqOn = false, reqPending = false;
 function startReqSound() {
@@ -397,7 +328,7 @@ function startReqSound() {
   reqOn = true;
   try { reqSnd.currentTime = 0; } catch (_) {}
   const p = reqSnd.play();
-  if (p && p.catch) p.catch(() => { reqPending = true; });   // browser atkale prothom touch e bajbe
+  if (p && p.catch) p.catch(() => { reqPending = true; }); 
 }
 function stopReqSound() {
   reqOn = false; reqPending = false;
@@ -406,10 +337,10 @@ function stopReqSound() {
 document.addEventListener("pointerdown", () => { if (reqPending && reqOn) { reqPending = false; reqSnd.play().catch(() => {}); } });
 
 function setStatus(base, dots) {
-  if (isCaller && base === "Ringing" && holdFirst5) { pendingRing = true; base = "Requesting"; }   // prothom 5s e Ringing er jaygay mp3 chalbe
-  if (base === "Ringing") { stopReqSound(); startWaitSound(); }          // Ringing: ringtone-5s.mp3
-  else if (isCaller && base === "Requesting") { stopWaitSound(); stopRing(); startReqSound(); }   // Requesting: requesting.mp3
-  else { stopReqSound(); stopWaitSound(); stopRing(); }                  // onno somoy kono sound nai
+  if (isCaller && base === "Ringing" && holdFirst5) { pendingRing = true; base = "Requesting"; } 
+  if (base === "Ringing") { stopReqSound(); startWaitSound(); }
+  else if (isCaller && base === "Requesting") { stopWaitSound(); stopRing(); startReqSound(); } 
+  else { stopReqSound(); stopWaitSound(); stopRing(); } 
   clearInterval(dotsI); dotsI = null;
   const el = $("cst");
   if (!dots) { el.textContent = base; return; }
@@ -494,10 +425,9 @@ function onConnected() {
   if (callState === "connected") return;
   callState = "connected";
   stopRing(); connectBlip();
-  if (!videoOn) startVideoFromFooter();   // call receive hole nijer camera auto chalu: choto, End Call er upore
+  if (!videoOn) startVideoFromFooter(); 
   updateLayout(); 
   
-  // ভিডিও চালু হবে
   const iv = $("introVideo");
   iv.src = INTRO_VIDEO_URL;
   iv.loop = true; 
@@ -521,16 +451,14 @@ function onConnected() {
     const t = mmss(secs);
     $("ctt").textContent = t;
     
-    // ১ মিনিট ২ সেকেন্ড (৬২ সেকেন্ড) হলে কল কেটে যাবে
     if (secs >= 62 && !isEnding) {
         isEnding = true;
         clearInterval(timerI);
         clearTimeout(autoEndTimeout);
         
-        // ১.২ সেকেন্ড পর chat.html-এ চলে যাবে
         autoEndTimeout = setTimeout(() => {
             endCall(true, ""); 
-            $("endCallSvg").classList.add("show"); // কল কাটার SVG দেখাবে
+            $("endCallSvg").classList.add("show"); 
             
             setTimeout(() => {
                 sessionStorage.setItem("call_session_ended", "true");
@@ -560,9 +488,6 @@ function watchCallDoc() {
   }));
 }
 
-// ----------------------------------------------------
-// Main Call Logic
-// ----------------------------------------------------
 async function startCall() {
   if (callState !== "idle") return;
   if (!navigator.mediaDevices || !window.RTCPeerConnection) { toast("Call requires HTTPS"); setTimeout(leave, 1500); return; }
@@ -570,10 +495,7 @@ async function startCall() {
   if (!OTHER) {
     me = me || { uid: "test_user" };
     OTHER = "test_peer";
-    peerInfo = { 
-      name: "Arohi Keya", 
-      photo: "https://i.ibb.co.com/R4zTJ4vb/IMG-1f446fc5-66f2-4760-a8cf-e7e9b7db3743.jpg" 
-    };
+    peerInfo = { name: "Arohi Keya", photo: "https://i.ibb.co.com/R4zTJ4vb/IMG-1f446fc5-66f2-4760-a8cf-e7e9b7db3743.jpg" };
   } else {
     callPeer = OTHER; 
     peerInfo = await getUser(OTHER);
@@ -592,7 +514,7 @@ async function startCall() {
     pendingRing = false;
   }, 5000);
   openCallUI("Requesting", true);
-  if (VIDEO) await startVideoFromFooter();   // camera ekhane chalu hobe, tai ar muche jabe na
+  if (VIDEO) await startVideoFromFooter(); 
 
   if (PARAM_UID) {
     callRef = fdb.collection("calls").doc();
@@ -665,7 +587,7 @@ async function acceptCall(callId) {
   
   isCaller = false; callState = "ringing"; remoteSet = false; docReady = true; localCands = []; pendingCands = [];
   openCallUI("Ringing", true);
-  if (d["v_" + d.callerId]) startVideoFromFooter();   // video call hole receive korar por nijer camera chalu hobe (choto, niche dan pashe)
+  if (d["v_" + d.callerId]) startVideoFromFooter(); 
   
   watchCallDoc(); 
   
@@ -694,7 +616,8 @@ async function acceptCall(callId) {
 
 function endCall(local, msg) {
   const _wasActive = callState !== "idle";
-  // chat.html-e dekhanor jonno call log save
+  
+  // ===== কল লগ সেভ করার লজিক =====
   try {
     if (callState === "connected") {
       $("endInfo").textContent = ((everVideo || VIDEO) ? "Video call" : "Voice call") + " \u00b7 " + mmss(secs) + " (" + secs + " sec)";
@@ -704,6 +627,7 @@ function endCall(local, msg) {
       sessionStorage.setItem("call_log", JSON.stringify({ secs: 0, video: !!(everVideo || VIDEO), t: Date.now(), status: "cancelled" }));
     }
   } catch (_) {}
+  
   if (callState === "idle" && local === false) return; 
   callState = "idle";
   clearTimeout(ringTimeout); clearInterval(timerI);
@@ -727,7 +651,6 @@ function endCall(local, msg) {
   if (msg) toast(msg);
 }
 
-/* ======================= FOOTER BUTTON LOGIC ======================= */
 async function startVideoFromFooter() {
   try {
     facing = "user"; $("lv").style.transform = "scaleX(-1)";
@@ -757,7 +680,7 @@ async function flipCamera() {
   if (!videoOn || !vTrack) return toast("Start video first");
   const prev = facing;
   facing = facing === "user" ? "environment" : "user";
-  vTrack.stop(); // কিছু ফোনে আগে পুরনো ক্যামেরা বন্ধ করতে হয়
+  vTrack.stop(); 
   try {
     const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing } } });
     vTrack = st.getVideoTracks()[0];
@@ -853,7 +776,6 @@ function bindFooterButtons() {
   };
 }
 
-// ======================= BACK = MINIMIZE, BUBBLE E CLICK = RESUME =======================
 function saveMinimized() {
   if (callState !== "connected" || callRef || secs >= 62) return false;
   try {
@@ -869,7 +791,7 @@ function saveMinimized() {
 }
 function goBack() {
   if (callState === "connected" && !callRef) { saveMinimized(); location.replace(RETURN); }
-  else { const b = $("btnEnd"); if (b) b.click(); }      // connect hoy ni: call cancel
+  else { const b = $("btnEnd"); if (b) b.click(); }      
 }
 $("cback").addEventListener("click", goBack);
 
@@ -883,24 +805,21 @@ async function resumeCall() {
   try { localStream = await getMedia(true); } catch (_) {}
   isCaller = true; callState = "calling";
   openCallUI("", false);
-  resumeOffset = el;                    // timer ager jaygay theke cholbe
+  resumeOffset = el;                    
   onConnected();
 }
 
-// ======================= DRAG + TAP TO SWAP =======================
-// Choto camera (nijer ba onner) finger diye jekhane khushi sorano jay.
-// Choto camera te ekbar tap korle boro hoye jabe, ar boro ta choto hoye upore dan pashe cole jabe.
 const callEl = $("call"), lvEl = $("lv"), rvEl = $("rv"), ivEl = $("introVideo");
 let drag = null;
 
-function remoteEl() { return callEl.classList.contains("rvon") ? rvEl : ivEl; }   // asol remote video na thakle intro video
+function remoteEl() { return callEl.classList.contains("rvon") ? rvEl : ivEl; }   
 function smallEl() { return callEl.classList.contains("swap") ? remoteEl() : lvEl; }
 function canSwap() {
   return callEl.classList.contains("lvon") && (callEl.classList.contains("rvon") || callEl.classList.contains("playVideo")) && !callEl.classList.contains("lfull");
 }
 function setSwap(on) {
   callEl.classList.toggle("swap", on);
-  [lvEl, rvEl, ivEl].forEach(el => { el.style.left = el.style.top = el.style.right = el.style.bottom = ""; });   // abar End Call er upore
+  [lvEl, rvEl, ivEl].forEach(el => { el.style.left = el.style.top = el.style.right = el.style.bottom = ""; });   
 }
 function dragDown(e) {
   const el = e.currentTarget;
@@ -913,7 +832,7 @@ function dragMove(e) {
   if (!drag || e.pointerId !== drag.id) return;
   const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
   if (!drag.moved) {
-    if (Math.hypot(dx, dy) < 8) return;          // 8px er kom = tap
+    if (Math.hypot(dx, dy) < 8) return;          
     drag.moved = true;
     drag.el.style.transition = "none";
     drag.el.style.right = "auto"; drag.el.style.bottom = "auto";
@@ -929,7 +848,7 @@ function dragUp(e) {
   if (!drag || e.pointerId !== drag.id) return;
   const d = drag; drag = null;
   d.el.style.transition = "";
-  if (!d.moved && canSwap()) setSwap(!callEl.classList.contains("swap"));   // tap = swap
+  if (!d.moved && canSwap()) setSwap(!callEl.classList.contains("swap"));   
 }
 function dragCancel() { if (drag) { drag.el.style.transition = ""; drag = null; } }
 [lvEl, rvEl, ivEl].forEach(el => {
@@ -940,7 +859,6 @@ function dragCancel() { if (drag) { drag.el.style.transition = ""; drag = null; 
 });
 
 window.addEventListener("pagehide", () => {
-  // call connect howar por back/home e gele call bondho hobe na: bubble hoye shob page e thakbe
   if (callState === "connected" && !callRef && saveMinimized()) return;
   if (callState !== "idle") { 
     try { 
@@ -948,13 +866,11 @@ window.addEventListener("pagehide", () => {
         sessionStorage.setItem("call_session_ended", "true");
     } catch (_) {} 
   }
-  // nijer iccha-y (back/close) call page theke berole: chat.html theke sathe sathe ber
   try {
     if (!leaving && sessionStorage.getItem("call_log")) sessionStorage.setItem("kick_now", "1");
   } catch (_) {}
 });
 
-/* ---------- BOOT ---------- */
 let booted = false;
 auth.onAuthStateChanged(async user => {
   if (booted) return; 
@@ -971,10 +887,7 @@ auth.onAuthStateChanged(async user => {
     await startCall();
   } else {
     $("call").classList.add("open");
-    peerInfo = { 
-      name: "Arohi Keya", 
-      photo: "https://i.ibb.co.com/R4zTJ4vb/IMG-1f446fc5-66f2-4760-a8cf-e7e9b7db3743.jpg" 
-    };
+    peerInfo = { name: "Arohi Keya", photo: "https://i.ibb.co.com/R4zTJ4vb/IMG-1f446fc5-66f2-4760-a8cf-e7e9b7db3743.jpg" };
     setTimeout(() => { startCall(); }, 500);
   }
 });
@@ -985,15 +898,13 @@ window.addEventListener('load', () => {
 </script>
 
 <script>
-/* Choto camera (#lv) ta End Call button er thik upore boshano (age site-footer.js e chilo).
-   --cam-w / --cam-bottom / --cam-right set kore. */
 (function () {
   var bar = document.getElementById("callBar");
   if (!bar) return;
   var GAP = 10;
   function place() {
     var h = bar.offsetHeight;
-    if (!h) return;                                   // bar lukano thakle kichu korbe na
+    if (!h) return;                                   
     var root = document.documentElement.style;
     var CAM_W = Math.round(Math.min(108, Math.max(84, window.innerWidth * 0.23)));
     root.setProperty("--cam-w", CAM_W + "px");
