@@ -88,6 +88,8 @@ html,body{height:100%;overflow:hidden;background:#3a8fe0;color:#fff;font-family:
 #call:has(#endCallSvg.show)~#callBar{display:none}
 #call:not(.lvon)~#callBar .cb-flip{display:none}
 #call.lvon~#callBar .cb-spk{display:none}
+body.audioMode #callBar{grid-template-columns:repeat(3,1fr)}
+body.audioMode #callBar .cb:has(#btnVideo){display:none}
 #toast{bottom:calc(120px + env(safe-area-inset-bottom,0px))!important}
 </style>
 </head>
@@ -202,7 +204,7 @@ let everVideo = false;
 let pc = null, localStream = null, vTrack = null, vSender = null, videoOn = false;
 let callRef = null, callUnsubs = [], presenceListener = null;
 let pendingCands = [], localCands = [], peerInfo = {}, callPeer = null;
-let callState = "idle", isCaller = false, docReady = false, remoteSet = false, ringTimeout = null, timerI = null, dotsI = null, secs = 0, spkOn = false;
+let callState = "idle", isCaller = false, docReady = false, remoteSet = false, ringTimeout = null, timerI = null, dotsI = null, secs = 0, spkOn = true;
 
 function updateLayout() {
   const c = $("call");
@@ -260,13 +262,13 @@ function ringOnce(mode) {
   const c = AC(); if (!c || !ringGain) return;
   const t = c.currentTime + 0.05;
   if (mode === "wait") {
-    tone(480, t, 0.11, 0.16, ringGain);
-    tone(640, t + 0.17, 0.11, 0.16, ringGain);
+    tone(480, t, 0.11, 0.12, ringGain);
+    tone(640, t + 0.17, 0.11, 0.12, ringGain);
   } else if (mode === "out") {
-    tone(425, t, 1.0, 0.2, ringGain);
-    tone(850, t, 1.0, 0.03, ringGain);
+    tone(425, t, 1.0, 0.16, ringGain);
+    tone(850, t, 1.0, 0.02, ringGain);
   } else {
-    [659.25, 783.99, 987.77, 1318.51, 987.77, 783.99].forEach((f, i) => bell(f, t + i * 0.17, 0.24, ringGain));
+    [659.25, 783.99, 987.77, 1318.51, 987.77, 783.99].forEach((f, i) => bell(f, t + i * 0.17, 0.16, ringGain));
   }
 }
 function startRing(mode) {
@@ -287,12 +289,12 @@ function endTone() {
   stopWaitSound(); stopReqSound(); stopRing();
   const c = AC(); if (!c) return;
   const t = c.currentTime + 0.02;
-  for (let i = 0; i < 3; i++) tone(425, t + i * 0.3, 0.17, 0.2);
+  for (let i = 0; i < 3; i++) tone(425, t + i * 0.3, 0.17, 0.12);
 }
 function connectBlip() {
   const c = AC(); if (!c) return;
   const t = c.currentTime + 0.02;
-  tone(880, t, 0.1, 0.15); tone(1174.66, t + 0.11, 0.14, 0.15);
+  tone(880, t, 0.1, 0.1); tone(1174.66, t + 0.11, 0.14, 0.1);
 }
 document.addEventListener("pointerdown", () => { if (ringI) AC(); });
 
@@ -300,6 +302,7 @@ const RINGTONE_URL = "ringtone-5s.mp3";
 const waitSnd = new Audio(RINGTONE_URL);
 waitSnd.preload = "auto";
 waitSnd.loop = true;   
+waitSnd.volume = 0.35;   /* কম ভলিউম — কানে ধরলে শোনা যায় */
 let waitOn = false, waitFailed = false, waitPending = false;
 let holdFirst5 = false, pendingRing = false, holdT = null;
 waitSnd.addEventListener("error", () => { waitFailed = true; if (waitOn) startRing(isCaller ? "out" : "in"); });
@@ -320,7 +323,8 @@ document.addEventListener("pointerdown", () => { if (waitPending && waitOn) { wa
 const REQUEST_SOUND_URL = "https://res.cloudinary.com/i7wdqt52/video/upload/v1796201139/sarrmezofynmasdyj7lz.mp4";
 const REQUEST_SOUND_SECS = 5;
 const reqSnd = new Audio(REQUEST_SOUND_URL);
-reqSnd.preload = "auto"; reqSnd.loop = false;   
+reqSnd.preload = "auto"; reqSnd.loop = false; 
+reqSnd.volume = 0.35;     /* কম ভলিউম */
 reqSnd.addEventListener("timeupdate", () => { if (reqSnd.currentTime >= REQUEST_SOUND_SECS) { try { reqSnd.pause(); } catch (_) {} } });
 let reqOn = false, reqPending = false;
 function startReqSound() {
@@ -358,22 +362,26 @@ function openCallUI(status, dots) {
   $("cav").innerHTML = peerInfo.photo ? `<img src="${esc(peerInfo.photo)}" alt="">` : `<div class="ini">${esc(initials(peerInfo.name))}</div>`;
   setStatus(status, dots);
   
-  spkOn = false; videoOn = false; $("rv").volume = 1.0;
+  spkOn = true; videoOn = false; $("rv").volume = 1.0;
   syncVideoBtn(false);
   $("lv").srcObject = null;
   
   const iv = $("introVideo");
   iv.pause();
   iv.currentTime = 0;
+  iv.muted = true;    /* receive-এর আগে intro video silent */
+  iv.volume = 0;
   iv.src = ""; 
 }
 
 function closeCallUI() {
+  document.body.classList.remove("audioMode");
   $("call").classList.remove("open", "rvon", "lvon", "lfull", "playVideo", "swap");
   $("rv").srcObject = null; $("lv").srcObject = null;
   clearInterval(dotsI); dotsI = null;
   const iv = $("introVideo");
   iv.pause();
+  iv.muted = true;
   iv.src = "";
 }
 
@@ -428,15 +436,19 @@ function onConnected() {
   if (!videoOn) startVideoFromFooter(); 
   updateLayout(); 
   
+  /* === intro video: শুধু ভিডিও দেখাবে, অডিও বন্ধ (muted) === */
   const iv = $("introVideo");
   iv.src = INTRO_VIDEO_URL;
   iv.loop = true; 
-  iv.muted = true; 
+  iv.muted = true;            /* ← receive-এর পরে অডিও বন্ধ */
+  iv.volume = 0;
   iv.play().catch(e => {
       console.log("Video autoplay failed:", e);
-      document.body.addEventListener('click', function playOnce() {
+      document.body.addEventListener('pointerdown', function playOnce() {
+          iv.muted = true;
+          iv.volume = 0;
           iv.play().catch(()=>{});
-          document.body.removeEventListener('click', playOnce);
+          document.body.removeEventListener('pointerdown', playOnce);
       }, { once: true });
   });
   
@@ -479,6 +491,7 @@ function watchCallDoc() {
     }
     
     const pv = !!d["v_" + callPeer];
+    if (pv) document.body.classList.remove("audioMode");
     $("call").classList.toggle("rvon", pv);
     updateLayout();
     if (pv) $("rv").play().catch(() => {});
@@ -503,6 +516,7 @@ async function startCall() {
   }
 
   if (PARAM_UID && !me) { toast("Please login first"); setTimeout(leave, 1500); return; }
+  if (PARAM_UID && me && me.uid) { try { const bn = await fdb.collection("bans").doc(me.uid).get(); if (bn.exists) { toast("Admin apnake block korechhe"); setTimeout(leave, 1500); return; } } catch (_) {} }
   
   try { localStream = await getMedia(true); } catch (e) { toast("Please allow Microphone"); setTimeout(leave, 1500); return; }
   
@@ -538,6 +552,7 @@ async function startCall() {
       await callRef.set({
         callerId: me.uid, calleeId: callPeer, members: [me.uid, callPeer],
         status: "ringing",
+        type: VIDEO ? "video" : "audio",
         offer: { type: offer.type, sdp: offer.sdp },
         ["v_" + me.uid]: videoOn,
         createdAt: FV.serverTimestamp()
@@ -587,7 +602,9 @@ async function acceptCall(callId) {
   
   isCaller = false; callState = "ringing"; remoteSet = false; docReady = true; localCands = []; pendingCands = [];
   openCallUI("Ringing", true);
-  if (d["v_" + d.callerId]) startVideoFromFooter(); 
+  const callType = d.type || (d["v_" + d.callerId] ? "video" : "audio");
+  document.body.classList.toggle("audioMode", callType !== "video");
+  if (callType === "video" || d["v_" + d.callerId]) startVideoFromFooter(); 
   
   watchCallDoc(); 
   
@@ -629,6 +646,16 @@ function endCall(local, msg) {
   } catch (_) {}
   
   if (callState === "idle" && local === false) return; 
+  // admin panel er jonno call log (caller side theke ekbar)
+  if (callState !== "idle" && callRef && isCaller && callPeer && me && me.uid) {
+    try {
+      const st = callState === "connected" ? "answered" : (msg === "Call declined" ? "declined" : (msg === "No answer" ? "missed" : "cancelled"));
+      fdb.collection("callLogs").add({
+        callerId: me.uid, calleeId: callPeer, video: !!(everVideo || VIDEO), status: st,
+        secs: callState === "connected" ? secs : 0, createdAt: FV.serverTimestamp()
+      }).catch(() => {});
+    } catch (_) {}
+  }
   callState = "idle";
   clearTimeout(ringTimeout); clearInterval(timerI);
   if (presenceListener) { db.ref("chatPresence").off("value", presenceListener); presenceListener = null; }
@@ -708,9 +735,16 @@ function bindFooterButtons() {
   const bMic = $("btnMute");
   const bEnd = $("btnEnd");
 
+  /* ===== Speaker: শুধু volume কম/বেশি — mute নয় ===== */
   if (bSpk) bSpk.onclick = () => {
     spkOn = !spkOn;
-    $("rv").volume = spkOn ? 1.0 : 0.5;
+    const vol = spkOn ? 1.0 : 0.35;
+    $("rv").volume = vol;
+    const iv = $("introVideo");
+    if (iv) iv.volume = vol;    // introVideo muted থাকে তাই এখানে প্রভাব নেই
+    // ringing / waiting / request sound-ও একইসাথে কম/বেশি
+    try { waitSnd.volume = spkOn ? 0.7 : 0.25; } catch (_) {}
+    try { reqSnd.volume = spkOn ? 0.7 : 0.25; } catch (_) {}
     bSpk.style.background = spkOn ? "#ffffff" : "rgba(110,110,115,.55)";
     const svg = bSpk.querySelector("svg");
     if (svg) svg.setAttribute("stroke", spkOn ? "#333" : "#fff");
